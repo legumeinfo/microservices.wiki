@@ -2,39 +2,39 @@ GCV Microservices uses [Redis](https://redis.io/) as its datastore. Though scrip
 
 ## Organisms
 
-Each organism has an entry:
+Each organism has a hash:
 
   `organism:ID` &rarr; `{commonname: String}`
 
 where `ID` is of the form `genus:species`.
 
-Each organism also has an entry containing an ordered list of all its chromosomes:
+Each organism also has an ordered list of all its chromosomes:
 
   `organism:ID:chromosomes` &rarr; `[chromosome:ID, ...]`
 
 ## Chromosomes
 
-Each chromosome has an entry:
+Each chromosome has a hash:
 
   `chromosome:ID` &rarr; `{name: String, length: int, organism: organism:ID}`
 
 Here `ID` can be any identifier so long as it's unique. When loading data from Chado, `ID` is assigned the value of the `uniquename` field from the chromosome's entry in the `Feature` table.
 
-Each chromosome also has an entry containing an ordered list of all its genes:
+Each chromosome also has an ordered list of all its genes:
 
   `chromosome:ID:genes` &rarr; `[gene:ID, ...]`
 
-Similarly, each chromosome has an entry containing an ordered list of all its gene families:
+Similarly, each chromosome has a an ordered list of all its genes' families:
 
   `chromosome:ID:families` &rarr; `[family:ID, ...]`
 
-Lastly, there is entry containing a set of all the chromosome entries in the database:
+Lastly, there is a set of all the chromosomes in the database:
 
   `chromosomes` &rarr; `{chromosome:ID, ...}`
 
 ## Genes
 
-Each gene has an entry:
+Each gene has a hash:
 
   `gene:ID` &rarr; `{name: String, begin: int, end: int, orientation: '+'|'-', family: family:ID, chromosome: chromosome:ID, number: int}`
 
@@ -42,7 +42,7 @@ Here `ID` can be any identifier so long as it's unique. When loading data from C
 
 ## Gene Families
 
-Each gene family has an entry containing a set of gene identifiers of its members:
+Each gene family has a set of gene identifiers of its members:
 
   `family:ID` &rarr; `{gene:ID, ...}`
 
