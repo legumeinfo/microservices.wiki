@@ -24,9 +24,15 @@ Each chromosome also has an ordered list of all its genes:
 
   `chromosome:ID:genes` &rarr; `[gene:ID, ...]`
 
-Similarly, each chromosome has a an ordered list of all its genes' families:
+Similarly, each chromosome has an ordered list of all its genes' families:
 
   `chromosome:ID:families` &rarr; `[family:ID, ...]`
+
+And each chromosome has an ordered list of all its genes' locations:
+
+  `chromosome:ID:locations` &rarr; `[begin:end, ...]`
+
+Here `begin` and `end` are the gene's interbase coordinates. When loading data from Chado, `begin` and `end` correspond to the `fmin` and `fmax` fields, respectively, from the gene's entry in the `Featureloc` table.
 
 Lastly, there is a set of all the chromosomes in the database:
 
@@ -38,7 +44,7 @@ Each gene has a hash:
 
   `gene:ID` &rarr; `{name: String, begin: int, end: int, orientation: '+'|'-', family: family:ID, chromosome: chromosome:ID, number: int}`
 
-Here `ID` can be any identifier so long as it's unique. When loading data from Chado, `ID` is assigned the value of the `uniquename` field from the gene's entry in the `Feature` table. The `number` field contains the gene's index in its chromosome's ordered list of genes. For example, the first gene of a chromosome would have `number` value `0`, the second would have value `1`, and so on.
+Here `ID` can be any identifier so long as it's unique. When loading data from Chado, `ID` is assigned the value of the `uniquename` field from the gene's entry in the `Feature` table. `begin` and `end` are the gene's interbase coordinates and the orientation represents the directionality (strandedness) of the gene. When loading data from Chado, `begin`, `end`, and `orientation` correspond to the `fmin`, `fmax`, and `strand` fields, respectively, from the gene's entry in the `Featureloc` table. The `number` field contains the gene's index in its chromosome's ordered list of genes. For example, the first gene of a chromosome would have `number` value `0`, the second would have value `1`, and so on.
 
 ## Gene Families
 
