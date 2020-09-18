@@ -1,55 +1,58 @@
-GCV Microservices uses [Redis](https://redis.io/) as its datastore. Though scripts are provided to load data from a [Chado](http://gmod.org/wiki/Chado_-_Getting_Started) database, here we describe the schema so that developers may wrap their own loading scripts or build services on the GCV database.
+GCV Microservices use [Redis](https://redis.io/) equipped with the [RediSearch](https://oss.redislabs.com/redisearch/) module as their datastore.
+Though scripts are provided to load data from a [Chado](http://gmod.org/wiki/Chado_-_Getting_Started) database, here we describe the schema so that developers may wrap their own loading scripts or build services on the GCV database.
 
-## Organisms
+# Unique names and IDs
 
-Each organism has a hash:
+It is assumed that every chromosome and gene in the database has a unique name.
+This is to keep service APIs and code simple by allowing names to be used as unique identifiers.
+However, to make the code more verbose, names are not used verbatim to as unique identifiers.
+Instead, they are given a prefix designating the type of entity the are.
+Specifically, each chromosome is given the `chromosome:` prefix and each gene is given the `gene:` prefix.
 
-  `organism:ID` &rarr; `{commonname: String}`
+# Redis
 
-where `ID` is of the form `genus:species`.
+Currently, only chromosomes are stored in vanilla Redis.
+Each chromosome has four ordered lists: one for gene names, one for functional gene annotations, one for gene fmin values, and one for gene fmax values.
+The key for each list is the chromosome's ID with a suffix describing the values in the list.
+As with the ID prefix, the intention with the suffix is to make the code more verbose.
 
-Each organism also has an ordered list of all its chromosomes:
+  `chromosome:ID:genes` &rarr; `[gene name, ...]`
+  `chromosome:ID:families` &rarr; `[family name, ...]`
+  `chromosome:ID:fmins` &rarr; `[fmin, ...]`
+  `chromosome:ID:fmaxs` &rarr; `[fmax, ...]`
 
-  `organism:ID:chromosomes` &rarr; `[chromosome:ID, ...]`
+# RediSearch
 
-## Chromosomes
+Chromosomes and genes entities are stored in RediSearch.
+This is('') to allow them to be easily searched, sorted, and filtered in Redis.
+Each chromosome/gene is given its own document and the ID is a previously described.
+For ease of use, chromosomes and genes are stored in separate indexes.
 
-Each chromosome has a hash:
+## Chromosome index
 
-  `chromosome:ID` &rarr; `{name: String, length: int, organism: organism:ID}`
+The chromosome index is named `chromosomeIdx` and has the following schema:
 
-Here `ID` can be any identifier so long as it's unique. When loading data from Chado, `ID` is assigned the value of the `uniquename` field from the chromosome's entry in the `Feature` table.
+    {
+      name: TextField,
+      length: NumericField,
+      genus: TextField,
+      species: TextField,
+    }
 
-Each chromosome also has an ordered list of all its genes:
+`name` is the chromosome's unique name, `length` is the number of nucleotides in the chromosome's sequence, `genus` is the genus of the chromosome's organism, and `species` is the species of the chromosome's organism.
 
-  `chromosome:ID:genes` &rarr; `[gene:ID, ...]`
+## Gene index
 
-Similarly, each chromosome has an ordered list of all its genes' families:
+The gene index is named `geneIdx` and has the following schema:
 
-  `chromosome:ID:families` &rarr; `[family:ID, ...]`
+    {
+      chromosome: TextField,
+      name: TextField,
+      fmin: NumericField,
+      fmax: NumericField,
+      family: TextField,
+      strand: NumericField,
+      index: sortable NumericField,
+    }
 
-And each chromosome has an ordered list of all its genes' locations:
-
-  `chromosome:ID:locations` &rarr; `[begin:end, ...]`
-
-Here `begin` and `end` are the gene's interbase coordinates. When loading data from Chado, `begin` and `end` correspond to the `fmin` and `fmax` fields, respectively, from the gene's entry in the `Featureloc` table.
-
-Lastly, there is a set of all the chromosomes in the database:
-
-  `chromosomes` &rarr; `{chromosome:ID, ...}`
-
-## Genes
-
-Each gene has a hash:
-
-  `gene:ID` &rarr; `{name: String, begin: int, end: int, orientation: '+'|'-', family: family:ID, chromosome: chromosome:ID, number: int}`
-
-Here `ID` can be any identifier so long as it's unique. When loading data from Chado, `ID` is assigned the value of the `uniquename` field from the gene's entry in the `Feature` table. `begin` and `end` are the gene's interbase coordinates and the orientation represents the directionality (strandedness) of the gene. When loading data from Chado, `begin`, `end`, and `orientation` correspond to the `fmin`, `fmax`, and `strand` fields, respectively, from the gene's entry in the `Featureloc` table. The `number` field contains the gene's index in its chromosome's ordered list of genes. For example, the first gene of a chromosome would have `number` value `0`, the second would have value `1`, and so on.
-
-## Gene Families
-
-Each gene family has a set of gene identifiers of its members:
-
-  `family:ID` &rarr; `{gene:ID, ...}`
-
-Here `ID` can be any identifier so long as it's unique.
+`chromosome` is the unique name of the gene's chromosome, `name` is the unique name of the gene, `fmin` is the leftmost/minimal boundary inter-base coordinate of the gene, `fmax` is the rightmost/maximal boundary inter-base coordinate of the gene, `family` is the functional annotation of the gene, `strand` has a value of -1, 0, or 1 designating whether the gene is on the forward, unknown, or reverse strand of its chromosome, respectively, and `index` is the index of gene corresponds to in its chromosome's genes, annotations, fmins, and fmaxs list, as previously described.
