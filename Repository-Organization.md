@@ -39,10 +39,10 @@ See the [Protocol Buffers page](Protocol-Buffers) for more information on how th
 Each microservice should be contained in its own top-level directory. The name of a microservice's directory should conform to the standards of the language it is implemented in. For example, microservices impllemented in Python should use the [PEP 8](https://www.python.org/dev/peps/pep-0008/#package-and-module-names) package naming convention - all lowercase with optional underscores:
 ```
 root/
-├── <microservice_1>
-├── <microservice_2>
+├── <microservice_1>/
+├── <microservice_2>/
 ├── ...
-└── <microservice_n>
+└── <microservice_n>/
 ```
 
 
