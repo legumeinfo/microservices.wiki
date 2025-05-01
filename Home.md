@@ -7,5 +7,5 @@ We recommend reading this Wiki's pages in the following order:
 1. [[Repository Organization|Repository-Organization]]
 2. [[Protocol Buffers|Protocol-Buffers]]
 3. [[Redis Schema|Redis-Schema]]
-4. [[Managing Microservices Dependencies|Managing-Microservices-Dependencies]]
+4. [[Managing Microservice Dependencies|Managing-Microservice-Dependencies]]
 5. [[Tagging Releases and Automated Builds|Tagging-Releases-and-Automated-Builds]]
